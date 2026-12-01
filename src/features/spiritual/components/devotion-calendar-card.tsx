@@ -43,29 +43,35 @@ import {
 // - ย่อแบบ minimal (grill-me 2026-11-18 รอบ 2): ช่อง ~28px, ไม่มีหัวการ์ด,
 //   ‹ เดือน › + สรุป "x/y วัน" อยู่แถวเดียวด้านบน (ซ่อน caption/nav ของ
 //   react-day-picker แล้ววาดเอง)
+// - readOnly (grill-me 2026-12-01): ปุ่มปฏิทินบนการ์ดรูปในหน้าฟีด
+//   เฝ้าเดี่ยว ใช้ดูปฏิทินของเจ้าของการ์ด — จุดเขียวอย่างเดียว กดวันไม่ได้
+//   ไม่โหลดหัวข้อ/เนื้อหา (ใช้แค่ view lamb_devotion_activity) จุดของรายการ
+//   ส่วนตัวยังขึ้นและนับใน "เฝ้า x/y วัน" ตามเกณฑ์เดิม
 
 const WEEKDAY_TH = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 
 const thaiMonthYear = (date: Date) =>
   `${format(date, "MMMM", { locale: th })} ${date.getFullYear() + 543}`;
 
-const EntriesContext = createContext<(date: Date) => DevotionHeatmapEntry[]>(
-  () => [],
-);
+const CalendarContext = createContext<{
+  getEntries: (date: Date) => DevotionHeatmapEntry[];
+  readOnly: boolean;
+}>({ getEntries: () => [], readOnly: false });
 
 function DevotionDayButton(props: React.ComponentProps<typeof DayButton>) {
-  const getEntries = useContext(EntriesContext);
+  const { getEntries, readOnly } = useContext(CalendarContext);
   const { day, modifiers, className } = props;
   const entries = modifiers.outside ? [] : getEntries(day.date);
   const hasEntries = entries.length > 0;
+  const clickable = hasEntries && !readOnly;
 
   const button = (
     <CalendarDayButton
       {...props}
-      tabIndex={hasEntries ? props.tabIndex : -1}
+      tabIndex={clickable ? props.tabIndex : -1}
       className={cn(
         className,
-        !hasEntries && "pointer-events-none",
+        !clickable && "pointer-events-none",
         "gap-0.5 text-xs",
         modifiers.today && "ring-1 ring-green-700 dark:ring-green-300",
       )}
@@ -81,7 +87,7 @@ function DevotionDayButton(props: React.ComponentProps<typeof DayButton>) {
     </CalendarDayButton>
   );
 
-  if (!hasEntries) return button;
+  if (!clickable) return button;
 
   return (
     <Popover>
@@ -147,17 +153,27 @@ function DevotionDayButton(props: React.ComponentProps<typeof DayButton>) {
 export function DevotionCalendarCard({
   lambId,
   today,
+  readOnly = false,
+  header,
+  className,
 }: {
   lambId: string;
   today: Date;
+  // ดูอย่างเดียว: กดวันไม่ได้ และไม่โหลดหัวข้อ/เนื้อหาของเฝ้าเดี่ยว
+  readOnly?: boolean;
+  // แถวบนสุดเหนือ ‹ เดือน › เช่น รูป + ชื่อเจ้าของปฏิทิน
+  header?: React.ReactNode;
+  className?: string;
 }) {
   const [month, setMonth] = useState(() => startOfMonth(today));
 
-  const { data: history, isPending: isHistoryPending } =
-    useLambDevotionHistory(lambId);
+  // readOnly ไม่ต้องใช้หัวข้อ/รูป — ส่ง undefined ให้ query ไม่ทำงาน
+  const { data: history, isPending: isHistoryPending } = useLambDevotionHistory(
+    readOnly ? undefined : lambId,
+  );
   const { data: activity, isPending: isActivityPending } =
     useLambDevotionActivity(lambId);
-  const isPending = isHistoryPending || isActivityPending;
+  const isPending = isActivityPending || (!readOnly && isHistoryPending);
 
   const entriesByDate = useMemo(() => {
     const visibleById = new Map((history ?? []).map((e) => [e.id, e]));
@@ -185,6 +201,11 @@ export function DevotionCalendarCard({
     [entriesByDate],
   );
 
+  const calendarContext = useMemo(
+    () => ({ getEntries, readOnly }),
+    [getEntries, readOnly],
+  );
+
   // เดือนแรกที่ย้อนไปได้ = เดือนของเฝ้าเดี่ยวรายการแรก (ไม่มีเลย = เดือนนี้)
   const startMonth = useMemo(() => {
     const dates = [...entriesByDate.keys()].map((d) => parseISO(d));
@@ -207,8 +228,9 @@ export function DevotionCalendarCard({
   const canNext = !isSameMonth(month, today);
 
   return (
-    <Card className="gap-0 py-3">
+    <Card className={cn("gap-0 py-3", className)}>
       <CardContent className="space-y-2 px-3">
+        {header}
         {isPending ? (
           <Skeleton className="h-52 w-full" />
         ) : (
@@ -243,7 +265,7 @@ export function DevotionCalendarCard({
                 เฝ้า {monthSummary.done}/{monthSummary.total} วัน
               </span>
             </div>
-            <EntriesContext.Provider value={getEntries}>
+            <CalendarContext.Provider value={calendarContext}>
               <Calendar
                 month={month}
                 onMonthChange={setMonth}
@@ -271,7 +293,7 @@ export function DevotionCalendarCard({
                 }}
                 components={{ DayButton: DevotionDayButton }}
               />
-            </EntriesContext.Provider>
+            </CalendarContext.Provider>
           </>
         )}
       </CardContent>

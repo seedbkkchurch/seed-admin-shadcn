@@ -9,9 +9,15 @@ import {
 } from "react";
 import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { DevotionCalendarCard } from "@/features/spiritual/components/devotion-calendar-card";
 import {
   DEVOTION_CONTENT_TYPE_LABELS,
   type LambDevotionRow,
@@ -35,6 +41,11 @@ import {
 // เป็นบล็อกพิกเซลหยาบขึ้นทีละขั้นแบบเกมยุคเก่า แล้วเนื้อหาเต็มของรายการโผล่
 // ทับ เลื่อนอ่านในการ์ดได้ (ฟอนต์ปกติ อ่านง่าย) กดการ์ดยังเปิดหน้าอ่านเต็ม
 // เหมือนเดิม เฉพาะเมาส์ + โฟกัสคีย์บอร์ด — จอสัมผัสไม่มี hover ใช้แตะครั้งแรก = เปิด effect, แตะซ้ำ = เปิดอ่าน
+//
+// ปุ่มปฏิทินมุมขวาบนของการ์ด ทั้งมีรูปและไม่มีรูป (grill-me 2026-12-01): ดูประวัติ
+// เฝ้าเดี่ยวของเจ้าของการ์ด — Popover ปฏิทินรายเดือน (DevotionCalendarCard
+// แบบ readOnly) เปิดที่เดือนปัจจุบัน เลื่อนย้อนได้ กดวันไม่ได้ จุดของรายการ
+// ส่วนตัวขึ้นแต่ไม่มีเนื้อหา ปุ่มค้างอยู่เหนือ effect ตอน hover/แตะ
 
 // ขนาดบล็อกพิกเซล (px) ของแต่ละขั้น ไล่จากละเอียด → หยาบ
 const PIXEL_STEPS = [6, 12, 20, 32];
@@ -160,10 +171,14 @@ function useReveal(touch: TouchReveal) {
   };
 }
 
-function AuthorRow({ entry }: { entry: LambDevotionRow }) {
-  const lambName = entry.lamb_info
+function authorName(entry: LambDevotionRow) {
+  return entry.lamb_info
     ? (entry.lamb_info.nick_name ?? entry.lamb_info.first_name)
     : "ไม่ทราบชื่อ";
+}
+
+function AuthorRow({ entry }: { entry: LambDevotionRow }) {
+  const lambName = authorName(entry);
   const avatarUrl = entry.lamb_info?.profile_picture ?? null;
 
   return (
@@ -204,6 +219,73 @@ function OpenArrow({ className }: { className?: string }) {
   );
 }
 
+// ปุ่มปฏิทินเจ้าของการ์ด — อยู่ใน <Link> ของการ์ด จึงต้องกันไม่ให้คลิก
+// ไหลไปที่การ์ด: ทั้งตัวปุ่ม (ไม่เปิดหน้าอ่าน / ไม่นับเป็นแตะครั้งแรกของ
+// effect) และในตัว Popover ซึ่งถึง render ใน portal แต่ event ของ React ยัง
+// ไหลขึ้นตาม component tree ถึง <Link> ได้ preventDefault ที่ปุ่มทำให้
+// PopoverTrigger ไม่สลับเอง เลยคุม open เอง
+function AuthorCalendarButton({
+  entry,
+  className,
+}: {
+  entry: LambDevotionRow;
+  // ตำแหน่ง — ให้ตรงแนวป้ายประเภทของการ์ดแต่ละแบบ
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  // "วันนี้" คงที่ตั้งแต่การ์ดแสดง — แบบเดียวกับหน้า /spiritual
+  const [today] = useState(() => new Date());
+  const lambName = authorName(entry);
+  const avatarUrl = entry.lamb_info?.profile_picture ?? null;
+  const label = `ปฏิทินเฝ้าเดี่ยวของ ${lambName}`;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen((value) => !value);
+          }}
+          className={cn(
+            "absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none",
+            className,
+          )}
+        >
+          <CalendarDays className="size-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="p-0"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <DevotionCalendarCard
+          lambId={entry.lamb_id}
+          today={today}
+          readOnly
+          className="border-0 bg-transparent shadow-none"
+          header={
+            <div className="flex min-w-0 items-center gap-2 border-b pb-2">
+              <Avatar className="size-7">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
+                <AvatarFallback className="text-[10px]">
+                  {lambName.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="truncate text-sm font-medium">{lambName}</span>
+            </div>
+          }
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 // เนื้อหาเต็มที่โผล่ทับการ์ดตอน hover — เลื่อนอ่านในการ์ดได้ แปลงเนื้อหา
 // เฉพาะตอนเปิดครั้งแรก (ไม่ parse HTML ของทุกการ์ดตั้งแต่โหลดหน้า) ความทึบ
 // เปลี่ยนเป็นขั้นๆ (steps) ให้เข้ากับจังหวะพิกเซลของรูป
@@ -212,12 +294,15 @@ function RevealOverlay({
   active,
   touchOpen,
   className,
+  headerClassName,
 }: {
   entry: LambDevotionRow;
   active: boolean;
   // เปิดด้วยการแตะ — โชว์คำใบ้ว่าแตะอีกครั้งเพื่อเปิดอ่าน
   touchOpen: boolean;
   className?: string;
+  // เช่น เว้นขวาให้ปุ่มปฏิทินที่ลอยอยู่มุมขวาบน
+  headerClassName?: string;
 }) {
   const [opened, setOpened] = useState(false);
   if (active && !opened) setOpened(true);
@@ -238,7 +323,7 @@ function RevealOverlay({
       )}
     >
       <div className="absolute inset-0 space-y-3 overflow-y-auto p-4 pb-16 [scrollbar-color:rgb(255_255_255/0.4)_transparent]">
-        <div className="space-y-1.5">
+        <div className={cn("space-y-1.5", headerClassName)}>
           <AuthorRow entry={entry} />
           <h3 className="text-lg leading-snug font-semibold text-white">
             {entry.title}
@@ -325,7 +410,10 @@ function ImageCard({
         active={active}
         touchOpen={touch.open}
         className="bg-black/60"
+        headerClassName="pe-10"
       />
+      {/* อยู่หลัง RevealOverlay + z-10 = ลอยเหนือเนื้อหาที่โผล่ตอน hover/แตะ */}
+      <AuthorCalendarButton entry={entry} />
     </Link>
   );
 }
@@ -372,6 +460,13 @@ function TextCard({
         active={active}
         touchOpen={touch.open}
         className="bg-slate-950"
+        headerClassName="pe-10"
+      />
+      {/* การ์ดไม่มีรูปก็ดูปฏิทินได้ (ขอเพิ่ม 2026-12-01) — top-4 ให้ตรงแนว
+          ป้ายประเภทที่อยู่ใน padding p-5 */}
+      <AuthorCalendarButton
+        entry={entry}
+        className="top-4 right-4 bg-white/10 hover:bg-white/20"
       />
     </Link>
   );
