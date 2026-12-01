@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { AlertCircle, ArrowLeft, UserPen } from "lucide-react";
+import { AlertCircle, ArrowLeft, Sparkles, UserPen } from "lucide-react";
 import { ConfigDrawer } from "@/components/config-drawer";
 import { Header } from "@/components/layout/header";
 import { Main } from "@/components/layout/main";
@@ -30,7 +30,7 @@ import { MentorCard } from "./components/mentor-card";
 import { SocialLinks } from "./components/social-links";
 import { LambInfoProvider, useLambInfo } from "./components/lamb-info-provider";
 
-const route = getRouteApi("/_authenticated/lamb-info/$lambId/");
+const route = getRouteApi("/_authenticated/lamb-info/$lambId/v1");
 
 // Growth Progress checklist ("Progress การเติบโต") แก้ไขได้เฉพาะเจ้าของ
 // profile เอง หรือ role ในกลุ่มนี้ — ตกลงใน grill-me 2026-08-24 (เริ่มจาก
@@ -273,11 +273,20 @@ function ProfileContent({ row }: { row: LambInfoRow }) {
   return (
     <div className="flex flex-1 flex-col gap-4 sm:gap-6">
       <div>
-        <Button variant="ghost" size="sm" asChild className="-ms-2 mb-2">
-          <Link to="/lamb-info">
-            <ArrowLeft /> Back to Lamb Info
-          </Link>
-        </Button>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <Button variant="ghost" size="sm" asChild className="-ms-2">
+            <Link to="/lamb-info">
+              <ArrowLeft /> Back to Lamb Info
+            </Link>
+          </Button>
+          {/* หน้านี้เป็นหน้าสำรอง (/v1) ตั้งแต่ v2 เป็นหน้าหลัก 2026-12-02 —
+              ปุ่มพากลับหน้าหลัก */}
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/lamb-info/$lambId" params={{ lambId: row.id }}>
+              <Sparkles /> หน้าใหม่
+            </Link>
+          </Button>
+        </div>
         <ProfileHeader row={row} />
       </div>
       <GeneralInfoCard row={row} />

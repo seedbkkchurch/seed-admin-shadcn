@@ -74,6 +74,8 @@ import { Route as NewsSlugIndexRouteImport } from './routes/news/$slug/index'
 import { Route as AuthenticatedBibleBookChapterRouteImport } from './routes/_authenticated/bible/$book/$chapter'
 import { Route as AuthenticatedLambInfoLambIdIndexRouteImport } from './routes/_authenticated/lamb-info/$lambId/index'
 import { Route as AuthenticatedLambInfoLambIdDevotionRouteImport } from './routes/_authenticated/lamb-info/$lambId/devotion'
+import { Route as AuthenticatedLambInfoLambIdV1RouteImport } from './routes/_authenticated/lamb-info/$lambId/v1'
+import { Route as AuthenticatedLambInfoLambIdV2RouteImport } from './routes/_authenticated/lamb-info/$lambId/v2'
 import { Route as AuthenticatedLambInfoDevotionIndexRouteImport } from './routes/_authenticated/lamb-info/devotion/index'
 import { Route as AuthenticatedLambInfoDevotionNewRouteImport } from './routes/_authenticated/lamb-info/devotion/new'
 import { Route as AuthenticatedLambInfoDevotionTableRouteImport } from './routes/_authenticated/lamb-info/devotion/table'
@@ -438,6 +440,18 @@ const AuthenticatedLambInfoLambIdDevotionRoute =
     path: '/lamb-info/$lambId/devotion',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLambInfoLambIdV1Route =
+  AuthenticatedLambInfoLambIdV1RouteImport.update({
+    id: '/lamb-info/$lambId/v1',
+    path: '/lamb-info/$lambId/v1',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLambInfoLambIdV2Route =
+  AuthenticatedLambInfoLambIdV2RouteImport.update({
+    id: '/lamb-info/$lambId/v2',
+    path: '/lamb-info/$lambId/v2',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLambInfoDevotionIndexRoute =
   AuthenticatedLambInfoDevotionIndexRouteImport.update({
     id: '/lamb-info/devotion/',
@@ -543,6 +557,8 @@ export interface FileRoutesByFullPath {
   '/news/$slug/': typeof NewsSlugIndexRoute
   '/bible/$book/$chapter': typeof AuthenticatedBibleBookChapterRoute
   '/lamb-info/$lambId/devotion': typeof AuthenticatedLambInfoLambIdDevotionRoute
+  '/lamb-info/$lambId/v1': typeof AuthenticatedLambInfoLambIdV1Route
+  '/lamb-info/$lambId/v2': typeof AuthenticatedLambInfoLambIdV2Route
   '/lamb-info/devotion/new': typeof AuthenticatedLambInfoDevotionNewRoute
   '/lamb-info/devotion/table': typeof AuthenticatedLambInfoDevotionTableRoute
   '/news/$newsId/edit': typeof AuthenticatedNewsNewsIdEditRoute
@@ -613,6 +629,8 @@ export interface FileRoutesByTo {
   '/news/$slug': typeof NewsSlugIndexRoute
   '/bible/$book/$chapter': typeof AuthenticatedBibleBookChapterRoute
   '/lamb-info/$lambId/devotion': typeof AuthenticatedLambInfoLambIdDevotionRoute
+  '/lamb-info/$lambId/v1': typeof AuthenticatedLambInfoLambIdV1Route
+  '/lamb-info/$lambId/v2': typeof AuthenticatedLambInfoLambIdV2Route
   '/lamb-info/devotion/new': typeof AuthenticatedLambInfoDevotionNewRoute
   '/lamb-info/devotion/table': typeof AuthenticatedLambInfoDevotionTableRoute
   '/news/$newsId/edit': typeof AuthenticatedNewsNewsIdEditRoute
@@ -688,6 +706,8 @@ export interface FileRoutesById {
   '/news/$slug/': typeof NewsSlugIndexRoute
   '/_authenticated/bible/$book/$chapter': typeof AuthenticatedBibleBookChapterRoute
   '/_authenticated/lamb-info/$lambId/devotion': typeof AuthenticatedLambInfoLambIdDevotionRoute
+  '/_authenticated/lamb-info/$lambId/v1': typeof AuthenticatedLambInfoLambIdV1Route
+  '/_authenticated/lamb-info/$lambId/v2': typeof AuthenticatedLambInfoLambIdV2Route
   '/_authenticated/lamb-info/devotion/new': typeof AuthenticatedLambInfoDevotionNewRoute
   '/_authenticated/lamb-info/devotion/table': typeof AuthenticatedLambInfoDevotionTableRoute
   '/_authenticated/news/$newsId/edit': typeof AuthenticatedNewsNewsIdEditRoute
@@ -761,6 +781,8 @@ export interface FileRouteTypes {
     | '/news/$slug/'
     | '/bible/$book/$chapter'
     | '/lamb-info/$lambId/devotion'
+    | '/lamb-info/$lambId/v1'
+    | '/lamb-info/$lambId/v2'
     | '/lamb-info/devotion/new'
     | '/lamb-info/devotion/table'
     | '/news/$newsId/edit'
@@ -831,6 +853,8 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/bible/$book/$chapter'
     | '/lamb-info/$lambId/devotion'
+    | '/lamb-info/$lambId/v1'
+    | '/lamb-info/$lambId/v2'
     | '/lamb-info/devotion/new'
     | '/lamb-info/devotion/table'
     | '/news/$newsId/edit'
@@ -905,6 +929,8 @@ export interface FileRouteTypes {
     | '/news/$slug/'
     | '/_authenticated/bible/$book/$chapter'
     | '/_authenticated/lamb-info/$lambId/devotion'
+    | '/_authenticated/lamb-info/$lambId/v1'
+    | '/_authenticated/lamb-info/$lambId/v2'
     | '/_authenticated/lamb-info/devotion/new'
     | '/_authenticated/lamb-info/devotion/table'
     | '/_authenticated/news/$newsId/edit'
@@ -1394,6 +1420,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLambInfoLambIdDevotionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/lamb-info/$lambId/v1': {
+      id: '/_authenticated/lamb-info/$lambId/v1'
+      path: '/lamb-info/$lambId/v1'
+      fullPath: '/lamb-info/$lambId/v1'
+      preLoaderRoute: typeof AuthenticatedLambInfoLambIdV1RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lamb-info/$lambId/v2': {
+      id: '/_authenticated/lamb-info/$lambId/v2'
+      path: '/lamb-info/$lambId/v2'
+      fullPath: '/lamb-info/$lambId/v2'
+      preLoaderRoute: typeof AuthenticatedLambInfoLambIdV2RouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/lamb-info/devotion/': {
       id: '/_authenticated/lamb-info/devotion/'
       path: '/lamb-info/devotion'
@@ -1505,6 +1545,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedBibleBookChapterRoute: typeof AuthenticatedBibleBookChapterRoute
   AuthenticatedLambInfoLambIdDevotionRoute: typeof AuthenticatedLambInfoLambIdDevotionRoute
+  AuthenticatedLambInfoLambIdV1Route: typeof AuthenticatedLambInfoLambIdV1Route
+  AuthenticatedLambInfoLambIdV2Route: typeof AuthenticatedLambInfoLambIdV2Route
   AuthenticatedLambInfoDevotionNewRoute: typeof AuthenticatedLambInfoDevotionNewRoute
   AuthenticatedLambInfoDevotionTableRoute: typeof AuthenticatedLambInfoDevotionTableRoute
   AuthenticatedNewsNewsIdEditRoute: typeof AuthenticatedNewsNewsIdEditRoute
@@ -1555,6 +1597,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBibleBookChapterRoute: AuthenticatedBibleBookChapterRoute,
   AuthenticatedLambInfoLambIdDevotionRoute:
     AuthenticatedLambInfoLambIdDevotionRoute,
+  AuthenticatedLambInfoLambIdV1Route: AuthenticatedLambInfoLambIdV1Route,
+  AuthenticatedLambInfoLambIdV2Route: AuthenticatedLambInfoLambIdV2Route,
   AuthenticatedLambInfoDevotionNewRoute: AuthenticatedLambInfoDevotionNewRoute,
   AuthenticatedLambInfoDevotionTableRoute:
     AuthenticatedLambInfoDevotionTableRoute,

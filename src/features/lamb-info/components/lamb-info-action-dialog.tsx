@@ -79,6 +79,8 @@ const formSchema = z.object({
   x_url: socialField("x", "Enter an X username or an x.com link."),
   birthday: z.date().optional(),
   job: z.string().optional(),
+  // แนะนำตัวสั้นๆ ใต้ชื่อบนหน้าโปรไฟล์ v2 (grill-me 2026-12-01)
+  bio: z.string().max(300, "ไม่เกิน 300 ตัวอักษร").optional(),
   interesting: z.string().optional(),
   favorite_food: z.string().optional(),
   unfavorite_food: z.string().optional(),
@@ -116,6 +118,7 @@ function toDefaultValues(currentRow?: LambInfoRow): LambInfoForm {
       x_url: "",
       birthday: undefined,
       job: "",
+      bio: "",
       interesting: "",
       favorite_food: "",
       unfavorite_food: "",
@@ -144,6 +147,7 @@ function toDefaultValues(currentRow?: LambInfoRow): LambInfoForm {
     x_url: currentRow.x_url ?? "",
     birthday: currentRow.birthday ? new Date(currentRow.birthday) : undefined,
     job: currentRow.job ?? "",
+    bio: currentRow.bio ?? "",
     interesting: currentRow.interesting ?? "",
     favorite_food: currentRow.favorite_food ?? "",
     unfavorite_food: currentRow.unfavorite_food ?? "",
@@ -213,6 +217,7 @@ export function LambInfoActionDialog({
       x_url: social("x", values.x_url),
       birthday: values.birthday ? format(values.birthday, "yyyy-MM-dd") : null,
       job: values.job || null,
+      bio: values.bio?.trim() || null,
       interesting: values.interesting || null,
       favorite_food: values.favorite_food || null,
       unfavorite_food: values.unfavorite_food || null,
@@ -560,6 +565,27 @@ export function LambInfoActionDialog({
                       <Input
                         className="col-span-4"
                         autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="col-span-4 col-start-3" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                    <FormLabel className="col-span-2 text-end">
+                      แนะนำตัว
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea
+                        className="col-span-4"
+                        rows={3}
+                        maxLength={300}
+                        placeholder="เล่าเกี่ยวกับตัวเองสั้นๆ (แสดงใต้ชื่อในหน้าโปรไฟล์ใหม่)"
                         {...field}
                       />
                     </FormControl>

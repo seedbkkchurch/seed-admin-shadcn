@@ -425,8 +425,10 @@ export type Database = {
           address: string | null
           age: number | null
           auth_user_id: string | null
+          bio: string | null
           birthday: string | null
           class: string | null
+          cover_url: string | null
           email: string | null
           favorite_food: string | null
           first_name: string | null
@@ -459,8 +461,10 @@ export type Database = {
           address?: string | null
           age?: number | null
           auth_user_id?: string | null
+          bio?: string | null
           birthday?: string | null
           class?: string | null
+          cover_url?: string | null
           email?: string | null
           favorite_food?: string | null
           first_name?: string | null
@@ -493,8 +497,10 @@ export type Database = {
           address?: string | null
           age?: number | null
           auth_user_id?: string | null
+          bio?: string | null
           birthday?: string | null
           class?: string | null
+          cover_url?: string | null
           email?: string | null
           favorite_food?: string | null
           first_name?: string | null

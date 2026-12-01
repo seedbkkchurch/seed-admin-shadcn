@@ -32,10 +32,16 @@ export function GiphyPickerDialog({
   open,
   onOpenChange,
   onSelect,
+  title = "แทรก GIF",
+  description = "คลิก GIF เพื่อแทรกลงในบทความ — GIF จะขยับได้ตอนอ่าน",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (gif: GiphyGif) => void;
+  // ค่าเริ่มต้นเป็นของ ArticleEditor — รูปปกโปรไฟล์ส่งข้อความของตัวเองมา
+  // (2026-12-02)
+  title?: string;
+  description?: string;
 }) {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
@@ -51,10 +57,8 @@ export function GiphyPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-4 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>แทรก GIF</DialogTitle>
-          <DialogDescription>
-            คลิก GIF เพื่อแทรกลงในบทความ — GIF จะขยับได้ตอนอ่าน
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <form

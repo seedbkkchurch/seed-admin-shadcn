@@ -31,10 +31,14 @@ export function PexelsPickerDialog({
   open,
   onOpenChange,
   onSelect,
+  hint = "คลิกรูปเพื่อแทรกพร้อมเครดิตช่างภาพ",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (photo: PexelsPhoto) => void;
+  // ข้อความท้ายคำอธิบาย — ค่าเริ่มต้นเป็นของ ArticleEditor, รูปปกโปรไฟล์ส่ง
+  // ข้อความของตัวเองมา (2026-12-02)
+  hint?: string;
 }) {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
@@ -61,7 +65,7 @@ export function PexelsPickerDialog({
             >
               Pexels
             </a>{" "}
-            — คลิกรูปเพื่อแทรกพร้อมเครดิตช่างภาพ
+            — {hint}
           </DialogDescription>
         </DialogHeader>
 
