@@ -17,7 +17,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { DevotionCalendarCard } from "@/features/spiritual/components/devotion-calendar-card";
 import {
   DEVOTION_CONTENT_TYPE_LABELS,
   type LambDevotionRow,
@@ -26,6 +25,7 @@ import {
   htmlToPlainTextParagraphs,
   htmlToPlainTextSnippet,
 } from "../lib/devotion-share-snippet";
+import { AuthorDevotionCalendar } from "./author-devotion-calendar";
 
 // Layout "รูปเต็มการ์ด" ของหน้าฟีดเฝ้าเดี่ยว (grill-me 2026-11-15) — สลับกับ
 // รายการแบบเดิมด้วยปุ่มใน devotion-feed.tsx:
@@ -43,9 +43,10 @@ import {
 // เหมือนเดิม เฉพาะเมาส์ + โฟกัสคีย์บอร์ด — จอสัมผัสไม่มี hover ใช้แตะครั้งแรก = เปิด effect, แตะซ้ำ = เปิดอ่าน
 //
 // ปุ่มปฏิทินมุมขวาบนของการ์ด ทั้งมีรูปและไม่มีรูป (grill-me 2026-12-01): ดูประวัติ
-// เฝ้าเดี่ยวของเจ้าของการ์ด — Popover ปฏิทินรายเดือน (DevotionCalendarCard
-// แบบ readOnly) เปิดที่เดือนปัจจุบัน เลื่อนย้อนได้ กดวันไม่ได้ จุดของรายการ
-// ส่วนตัวขึ้นแต่ไม่มีเนื้อหา ปุ่มค้างอยู่เหนือ effect ตอน hover/แตะ
+// เฝ้าเดี่ยวของเจ้าของการ์ด — Popover ปฏิทินลายมือ wired-elements วงกลมแดง
+// วันที่เฝ้าเดี่ยว (AuthorDevotionCalendar) เปิดที่เดือนปัจจุบัน เลื่อนย้อนได้
+// กดวันไม่ได้ รายการส่วนตัวนับแต่ไม่มีเนื้อหา ปุ่มค้างอยู่เหนือ effect ตอน
+// hover/แตะ
 
 // ขนาดบล็อกพิกเซล (px) ของแต่ละขั้น ไล่จากละเอียด → หยาบ
 const PIXEL_STEPS = [6, 12, 20, 32];
@@ -261,16 +262,14 @@ function AuthorCalendarButton({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="p-0"
+        className="p-3"
         onClick={(event) => event.stopPropagation()}
       >
-        <DevotionCalendarCard
+        <AuthorDevotionCalendar
           lambId={entry.lamb_id}
           today={today}
-          readOnly
-          className="border-0 bg-transparent shadow-none"
           header={
-            <div className="flex min-w-0 items-center gap-2 border-b pb-2">
+            <div className="flex min-w-0 items-center gap-2">
               <Avatar className="size-7">
                 {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
                 <AvatarFallback className="text-[10px]">
