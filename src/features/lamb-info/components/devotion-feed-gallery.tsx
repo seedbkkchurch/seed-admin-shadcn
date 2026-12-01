@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
   type RefObject,
@@ -9,7 +10,7 @@ import {
 } from "react";
 import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -26,6 +27,7 @@ import {
   htmlToPlainTextSnippet,
 } from "../lib/devotion-share-snippet";
 import { AuthorDevotionCalendar } from "./author-devotion-calendar";
+import "./wired-fab-element";
 
 // Layout "รูปเต็มการ์ด" ของหน้าฟีดเฝ้าเดี่ยว (grill-me 2026-11-15) — สลับกับ
 // รายการแบบเดิมด้วยปุ่มใน devotion-feed.tsx:
@@ -184,9 +186,9 @@ function AuthorRow({ entry }: { entry: LambDevotionRow }) {
 
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm text-white/80">
-      <Avatar className="size-7 ring-1 ring-white/40">
+      <Avatar className="size-10 ring-1 ring-white/40">
         {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-        <AvatarFallback className="bg-white/20 text-[10px] text-white">
+        <AvatarFallback className="bg-white/20 text-xs text-white">
           {lambName.slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -253,11 +255,28 @@ function AuthorCalendarButton({
             setOpen((value) => !value);
           }}
           className={cn(
-            "absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none",
+            "absolute top-2 right-2 z-10 rounded-full transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-95",
             className,
           )}
         >
-          <CalendarDays className="size-4" />
+          {/* หน้าตา = <wired-fab> สีชมพู + หัวใจแดง (ขอเปลี่ยน 2026-12-01)
+              ตัวกดจริงคือ <button> นี้ — wired-fab มีปุ่มของตัวเองใน shadow
+              DOM ที่ไม่มีชื่อให้ screen reader จึงตั้ง inert ไว้ (กดไม่ได้/
+              โฟกัสไม่ได้) และให้คลิกทะลุมาที่ <button> */}
+          <wired-fab
+            inert
+            aria-hidden="true"
+            style={
+              {
+                display: "block",
+                pointerEvents: "none",
+                color: "#ef4444",
+                "--wired-fab-bg-color": "pink",
+              } as CSSProperties
+            }
+          >
+            <Heart className="block size-5 fill-current" />
+          </wired-fab>
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -270,9 +289,9 @@ function AuthorCalendarButton({
           today={today}
           header={
             <div className="flex min-w-0 items-center gap-2">
-              <Avatar className="size-7">
+              <Avatar className="size-10">
                 {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-                <AvatarFallback className="text-[10px]">
+                <AvatarFallback className="text-xs">
                   {lambName.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -409,7 +428,7 @@ function ImageCard({
         active={active}
         touchOpen={touch.open}
         className="bg-black/60"
-        headerClassName="pe-10"
+        headerClassName="pe-14"
       />
       {/* อยู่หลัง RevealOverlay + z-10 = ลอยเหนือเนื้อหาที่โผล่ตอน hover/แตะ */}
       <AuthorCalendarButton entry={entry} />
@@ -459,14 +478,11 @@ function TextCard({
         active={active}
         touchOpen={touch.open}
         className="bg-slate-950"
-        headerClassName="pe-10"
+        headerClassName="pe-14"
       />
       {/* การ์ดไม่มีรูปก็ดูปฏิทินได้ (ขอเพิ่ม 2026-12-01) — top-4 ให้ตรงแนว
           ป้ายประเภทที่อยู่ใน padding p-5 */}
-      <AuthorCalendarButton
-        entry={entry}
-        className="top-4 right-4 bg-white/10 hover:bg-white/20"
-      />
+      <AuthorCalendarButton entry={entry} className="top-2.5 right-2.5" />
     </Link>
   );
 }

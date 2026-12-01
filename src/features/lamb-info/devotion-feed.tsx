@@ -322,11 +322,11 @@ export function DevotionFeed() {
                     <CardContent className="flex flex-col gap-4 px-6 py-6 sm:flex-row sm:py-0">
                       <div className="flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Avatar className="size-6">
+                          <Avatar className="size-9">
                             {avatarUrl && (
                               <AvatarImage src={avatarUrl} alt="" />
                             )}
-                            <AvatarFallback className="text-[10px]">
+                            <AvatarFallback className="text-xs">
                               {getInitials(lambName)}
                             </AvatarFallback>
                           </Avatar>
