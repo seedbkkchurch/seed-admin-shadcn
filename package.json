@@ -112,5 +112,10 @@
   },
   "overrides": {
     "roughjs": "4.4.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "roughjs": "4.4.5"
+    }
   }
 }
